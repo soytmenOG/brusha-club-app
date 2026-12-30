@@ -255,7 +255,7 @@
 
 <script>
 "use strict";
-var API_BASE = "https://38085f7f351a3e5f-176-65-40-157.serveousercontent.com";
+var API_BASE = "";
 function abs(u){ return (u && u.charAt(0)==='/') ? API_BASE + u : u; }
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand && tg.expand(); }
@@ -859,11 +859,12 @@ if (startParam) {
     body: JSON.stringify({start_param: startParam})}).catch(function(){});
 }
 
-if (tg && tg.initData && !S.session) {
-  login();  // внутри Telegram: авторизация по initData, затем refreshMe()+load()
-} else {
-  refreshMe().then(load);
+function boot(){
+  if (tg && tg.initData && !S.session) { login(); } else { refreshMe().then(load); }
 }
+fetch('api.json', {cache:'no-store'}).then(function(r){ return r.json(); })
+  .then(function(c){ if (c && c.api) API_BASE = c.api; boot(); })
+  .catch(function(){ boot(); });
 </script>
 </body>
 </html>
